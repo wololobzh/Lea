@@ -1,0 +1,70 @@
+services:
+  init-secrets:
+    image: node:22
+    network_mode: none
+    command: ["node", "/init-secrets.mjs"]
+    volumes:
+      - ./server/init-secrets.mjs:/init-secrets.mjs:ro
+      - app-key:/keys/app
+      - root-key:/keys/root
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    depends_on:
+      init-secrets:
+        condition: service_completed_successfully
+    environment:
+      MYSQL_DATABASE: cabinet
+      MYSQL_USER: cabinet
+      MYSQL_PASSWORD_FILE: /keys/app/password
+      MYSQL_ROOT_PASSWORD_FILE: /keys/root/password
+      MYSQL_ROOT_HOST: localhost
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - app-key:/keys/app:ro
+      - root-key:/keys/root:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "--protocol=tcp", "--host=127.0.0.1", "--silent"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+      start_period: 12s
+  db-public-key:
+    image: mysql:8.4
+    network_mode: none
+    user: "0:0"
+    depends_on:
+      db:
+        condition: service_healthy
+    entrypoint: ["/bin/sh", "-ec"]
+    command: ["cp /var/lib/mysql/public_key.pem /keys/public-key.pem.tmp && chmod 0444 /keys/public-key.pem.tmp && mv /keys/public-key.pem.tmp /keys/public-key.pem"]
+    volumes:
+      - mysql-data:/var/lib/mysql:ro
+      - db-public-key:/keys
+  app:
+    build: .
+    init: true
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      db-public-key:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:${PORT:-8080}:8080"
+    environment:
+      PUBLIC_ORIGIN: "${PUBLIC_ORIGIN:-http://localhost:${PORT:-8080}}"
+      NODE_ENV: production
+    volumes:
+      - app-key:/keys/app:ro
+      - db-public-key:/mysql-identity:ro
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 4s
+      retries: 6
+volumes:
+  mysql-data:
+  app-key:
+  root-key:
+  db-public-key:

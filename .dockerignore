@@ -1,0 +1,12 @@
+.git
+.codex
+.workspace.toml
+AGENTS.md
+node_modules
+docs
+coverage
+.env*
+*.log
+*.sql
+*.gz
+artifacts

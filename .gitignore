@@ -1,0 +1,11 @@
+.codex/
+AGENTS.md
+.context-manifest.tsv
+node_modules/
+.env
+.env.*
+!.env.example
+.DS_Store
+coverage/
+test-results/
+playwright-report/

@@ -1,0 +1,58 @@
+# Cabinet de psychologie à Rennes
+
+Site éditorial administrable pour le cabinet de Léa Caron de Fromentel. Le site public sert les six rubriques en HTML dès la première réponse, avec métadonnées, données structurées et liens locaux. L'administration permet de modifier les pages et les coordonnées, gérer des médias, prévisualiser et publier, consulter les demandes de rappel et lancer un audit GEO.
+
+## Démarrer
+
+Prérequis : Docker Desktop (ou Docker Engine) et le plugin Docker Compose v2.
+
+```sh
+docker compose up --build -d
+```
+
+Au premier démarrage, Docker crée des secrets aléatoires dans des volumes locaux. Ils ne sont pas inclus dans le dépôt. Initialiser le mot de passe administrateur avec une saisie masquée dans le terminal :
+
+```sh
+docker compose exec app node server/admin-password.js
+```
+
+Utiliser un mot de passe d'au moins 12 caractères. Ouvrir ensuite [http://localhost:8080/admin/](http://localhost:8080/admin/) et se connecter avec ce mot de passe. Le site public est disponible sur [http://localhost:8080/](http://localhost:8080/). Le port est lié à l'ordinateur local par défaut. Pour changer le port, définir `PORT` avant `docker compose up`.
+
+Les contenus et les secrets sont conservés dans les volumes Docker. Pour arrêter le site sans perdre les données :
+
+```sh
+docker compose down
+```
+
+Ne pas utiliser `docker compose down -v` pour un arrêt ordinaire : cette commande supprime aussi les données persistantes. Prévoir des sauvegardes chiffrées et tester leur restauration avant tout hébergement ou mise à jour risquée.
+
+## Modifier le site
+
+Dans `/admin/`, l'éditeur permet de sauvegarder un brouillon, de l'ouvrir en aperçu privé puis de le publier. L'audit GEO explique les constats observables et conduit au champ éditorial associé. Après publication, relancer l'audit pour constater la résolution. Les demandes de rappel contiennent le prénom et le numéro saisis, et peuvent être supprimées après traitement.
+
+Le contenu professionnel et les qualifications sont à vérifier par la psychologue avant publication. Ne pas ajouter de données cliniques dans les demandes de rappel. L'audit évalue des éléments présents sur le site ; il ne garantit ni classement dans un moteur de recherche, ni citation par un assistant d'IA.
+
+## Développement et contrôles
+
+Node.js 22 est nécessaire pour les commandes locales. Dépendances verrouillées par `package-lock.json`.
+
+```sh
+npm ci
+npm test
+```
+
+Une recette intégrée avec base MySQL dédiée peut se faire sans toucher aux données de travail : démarrer un projet Compose distinct sur un autre port, puis lancer `SMOKE_PROJECT=cabinet-backend-test PORT=18081 node tests/service-smoke.mjs`.
+
+```sh
+PORT=18081 docker compose -p cabinet-backend-test up --build -d
+SMOKE_PROJECT=cabinet-backend-test PORT=18081 node tests/service-smoke.mjs
+docker compose -p cabinet-backend-test down -v
+```
+
+Le script refuse tout nom de projet autre que le préfixe de recette autorisé. La dernière commande supprime exclusivement la base de test et ses volumes temporaires.
+
+Le service serveur et MySQL sont normalement lancés par Compose. Voir [docs/README.md](docs/README.md) pour le dossier de conception et [admin/README.md](admin/README.md) pour le guide de l'administration.
+
+## Limites de cette livraison
+
+Cette configuration est prévue pour un usage local de démonstration et d'édition. Elle n'expose pas le site à Internet. Une mise en ligne demande un nom de domaine, HTTPS, sauvegardes restaurables, une revue des mentions de confidentialité et la validation par la praticienne de ses informations professionnelles et des contenus. Aucun accès, frais ou changement DNS n'est inclus.

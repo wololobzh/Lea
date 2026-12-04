@@ -9,7 +9,7 @@ const port = process.env.PORT
 if (!/^cabinet-backend-test(?:-[a-z0-9]+)?$/.test(project || '') || !/^\d{4,5}$/.test(port || '')) throw Error('Définir SMOKE_PROJECT=cabinet-backend-test et PORT avec un projet Compose dédié.')
 const url = 'http://127.0.0.1:' + port
 const mapped = execFileSync('docker',['compose','-p',project,'port','app','8080'],{encoding:'utf8'}).trim()
-assert.equal(mapped,'127.0.0.1:'+port)
+assert.equal(mapped,'0.0.0.0:'+port)
 const password = randomBytes(32).toString('base64url')
 execFileSync('docker',['compose','-p',project,'exec','-T','app','node','server/admin-password.js','--stdin'],{input:password+'\n',stdio:['pipe','ignore','pipe']})
 let cookie = ''

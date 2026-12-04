@@ -16,7 +16,9 @@ Au premier démarrage, Docker crée des secrets aléatoires dans des volumes loc
 docker compose exec app node server/admin-password.js
 ```
 
-Utiliser un mot de passe d'au moins 12 caractères. Ouvrir ensuite [http://localhost:8080/admin/](http://localhost:8080/admin/) et se connecter avec ce mot de passe. Le site public est disponible sur [http://localhost:8080/](http://localhost:8080/). Le port est lié à l'ordinateur local par défaut. Pour changer le port, définir `PORT` avant `docker compose up`.
+Utiliser un mot de passe d'au moins 12 caractères. Ouvrir ensuite [http://localhost:8080/admin/](http://localhost:8080/admin/) et se connecter avec ce mot de passe. Le site public est disponible sur [http://localhost:8080/](http://localhost:8080/). Le port est publié sur toutes les interfaces réseau de la machine Docker, afin de permettre l'accès à `http://IP_DU_VPS:8080/`. Pour changer le port, définir `PORT` avant `docker compose up`.
+
+Sur Hostinger Docker Manager, redéployer le projet après cette modification puis ouvrir `http://IP_DU_VPS:8080/`. Le port 80 de `http://IP_DU_VPS/` est géré séparément par le proxy Hostinger et demande un routage de domaine explicite. Pour un site public, configurer `PUBLIC_ORIGIN` avec l'origine canonique HTTPS du domaine (par exemple `https://exemple.fr`) et mettre en place HTTPS et un pare-feu adapté. Ne pas laisser l'administration accessible en HTTP sur un réseau public.
 
 Les contenus et les secrets sont conservés dans les volumes Docker. Pour arrêter le site sans perdre les données :
 
@@ -55,4 +57,4 @@ Le service serveur et MySQL sont normalement lancés par Compose. Voir [docs/REA
 
 ## Limites de cette livraison
 
-Cette configuration est prévue pour un usage local de démonstration et d'édition. Elle n'expose pas le site à Internet. Une mise en ligne demande un nom de domaine, HTTPS, sauvegardes restaurables, une revue des mentions de confidentialité et la validation par la praticienne de ses informations professionnelles et des contenus. Aucun accès, frais ou changement DNS n'est inclus.
+La configuration publie le port du site sur toutes les interfaces de l'hôte Docker. L'accès depuis Internet dépend aussi du pare-feu du VPS et de son fournisseur. Une mise en ligne publique demande un nom de domaine, HTTPS, sauvegardes restaurables, une revue des mentions de confidentialité et la validation par la praticienne de ses informations professionnelles et des contenus. Aucun accès, frais ou changement DNS n'est inclus.

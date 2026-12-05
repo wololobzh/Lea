@@ -1,4 +1,4 @@
-import { createApp, h, reactive, computed, ref, nextTick, onMounted, onBeforeUnmount } from '/vendor/vue.js'
+import { createApp, h, reactive, computed, ref, nextTick, onMounted, onBeforeUnmount } from '/admin/vendor/vue.js'
 import { icon, button, routeLink, field, friendlyDate, empty } from './ui.js'
 import { pageFields, settingsFields } from './editor.js'
 

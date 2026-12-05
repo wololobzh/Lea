@@ -9,10 +9,12 @@ import {InputError,text,phone,pageData,settingsData,version} from './validation.
 import {audit} from './audit.js'
 import {pages as initialPages, settings as initialSettings} from '../publicsite/seed.js'
 import {renderPublic,renderPrivacy} from '../publicsite/render.js'
+import {renderMaintenance} from '../publicsite/maintenance.js'
 
 const root = fileURLToPath(new URL('../',import.meta.url))
 const origin = new URL(process.env.PUBLIC_ORIGIN || 'http://localhost:8080').origin
 const cookie = {httpOnly:true,sameSite:'strict',secure:origin.startsWith('https:'),path:'/'}
+const maintenanceMode = process.env.MAINTENANCE_MODE !== 'false'
 const slugs = initialPages.map(p=>p.slug)
 const pageUrl = slug => slug === 'accueil' ? '/' : '/' + slug + '/'
 const xml = s => s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
@@ -93,6 +95,11 @@ app.get('/api/admin/audit',async(req,res)=>{
   const {pages,settings} = await snapshot(pool)
   res.json(audit(pages,settings))
 })
+app.use((req,res,next)=>{
+  if (!maintenanceMode || req.path === '/healthz' || req.path.startsWith('/admin') || req.path.startsWith('/api/admin')) return next()
+  res.set({'Cache-Control':'no-store','Retry-After':'3600','X-Robots-Tag':'noindex, nofollow, noarchive'})
+  res.status(503).type('html').send(renderMaintenance())
+})
 app.post('/api/callbacks',limited(6,15),async(req,res)=>{
   const name = text(req.body?.firstName,'Prénom',80,true)
   const number = phone(req.body?.phone)
@@ -128,8 +135,7 @@ app.get('/media/:id.webp',async(req,res)=>{
   if (!image) throw new InputError(404,'Image introuvable.')
   res.type('webp').set('Cache-Control','public, max-age=31536000, immutable').send(image.content)
 })
-app.get('/vendor/vue.js',(req,res)=>res.sendFile(path.join(root,'node_modules/vue/dist/vue.runtime.esm-browser.prod.js')))
-app.use('/assets',express.static(path.join(root,'public/assets'),{index:false}))
+app.get('/admin/vendor/vue.js',(req,res)=>res.sendFile(path.join(root,'node_modules/vue/dist/vue.runtime.esm-browser.prod.js')))
 app.get('/admin/preview/:slug',requireLogin,async(req,res)=>{
   const {pages,settings} = await snapshot(pool,true)
   const page = pages.find(p=>p.slug === req.params.slug)
@@ -138,6 +144,7 @@ app.get('/admin/preview/:slug',requireLogin,async(req,res)=>{
 })
 app.get('/admin',(req,res)=>res.redirect(308,'/admin/'))
 app.use('/admin',express.static(path.join(root,'admin')))
+app.use('/assets',express.static(path.join(root,'public/assets'),{index:false}))
 app.get('/robots.txt',(req,res)=>res.type('text/plain').send('User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nSitemap: '+origin+'/sitemap.xml\n'))
 app.get('/sitemap.xml',(req,res)=>res.type('application/xml').send('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+[...slugs.map(pageUrl),'/politique-de-confidentialite/'].map(s=>'<url><loc>'+xml(origin+s)+'</loc></url>').join('')+'</urlset>'))
 app.get('/politique-de-confidentialite/',async(req,res)=>res.type('html').send(await renderPrivacy({...await snapshot(pool),origin})))

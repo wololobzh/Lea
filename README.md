@@ -2,6 +2,12 @@
 
 Site éditorial administrable pour le cabinet de Léa Caron de Fromentel. Le site public sert les six rubriques en HTML dès la première réponse, avec métadonnées, données structurées et liens locaux. L'administration permet de modifier les pages et les coordonnées, gérer des médias, prévisualiser et publier, consulter les demandes de rappel et lancer un audit GEO.
 
+## Mode construction
+
+Le site public est actuellement placé en mode construction. Les visiteurs reçoivent une page dédiée, sans accès aux contenus, aux médias, aux formulaires ni au sitemap publics. L'administration (`/admin/`), ses API et les aperçus authentifiés restent disponibles ; la sonde `/healthz` reste aussi accessible pour Docker.
+
+Pour remettre le site public en ligne après vérification, définir `MAINTENANCE_MODE=false` dans l'environnement du conteneur puis redéployer. Sans cette variable, le mode construction est actif par défaut. Ne désactivez ce mode qu'une fois les contenus, le domaine et HTTPS prêts pour le public.
+
 ## Démarrer
 
 Prérequis : Docker Desktop (ou Docker Engine) et le plugin Docker Compose v2.

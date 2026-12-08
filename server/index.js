@@ -14,7 +14,7 @@ import {renderMaintenance} from '../publicsite/maintenance.js'
 const root = fileURLToPath(new URL('../',import.meta.url))
 const origin = new URL(process.env.PUBLIC_ORIGIN || 'http://localhost:8080').origin
 const cookie = {httpOnly:true,sameSite:'strict',secure:origin.startsWith('https:'),path:'/'}
-const maintenanceMode = process.env.MAINTENANCE_MODE !== 'false'
+const maintenanceMode = process.env.MAINTENANCE_MODE === 'true'
 const slugs = initialPages.map(p=>p.slug)
 const pageUrl = slug => slug === 'accueil' ? '/' : '/' + slug + '/'
 const xml = s => s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')

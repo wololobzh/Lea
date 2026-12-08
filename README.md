@@ -4,9 +4,9 @@ Site éditorial administrable pour le cabinet de Léa Caron de Fromentel. Le sit
 
 ## Mode construction
 
-Le site public est actuellement placé en mode construction. Les visiteurs reçoivent une page dédiée, sans accès aux contenus, aux médias, aux formulaires ni au sitemap publics. L'administration (`/admin/`), ses API et les aperçus authentifiés restent disponibles ; la sonde `/healthz` reste aussi accessible pour Docker.
+Le site public est accessible par défaut. Pour activer temporairement une page de construction, définir `MAINTENANCE_MODE=true` dans l'environnement du conteneur puis redéployer. Les visiteurs reçoivent alors une page dédiée, sans accès aux contenus, aux médias, aux formulaires ni au sitemap publics. L'administration (`/admin/`), ses API et les aperçus authentifiés restent disponibles ; la sonde `/healthz` reste aussi accessible pour Docker.
 
-Pour remettre le site public en ligne après vérification, définir `MAINTENANCE_MODE=false` dans l'environnement du conteneur puis redéployer. Sans cette variable, le mode construction est actif par défaut. Ne désactivez ce mode qu'une fois les contenus, le domaine et HTTPS prêts pour le public.
+Pour remettre le site public en ligne, retirer `MAINTENANCE_MODE` ou le définir à `false`, puis redéployer.
 
 ## Démarrer
 

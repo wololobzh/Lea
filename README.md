@@ -36,6 +36,8 @@ Ne pas utiliser `docker compose down -v` pour un arrêt ordinaire : cette comman
 
 ## Modifier le site
 
+L’identité visuelle du site public reprend des guillemets français stylisés dans l’en-tête, le pied de page, la rubrique Psychanalyse sur l’accueil, les encarts du cabinet et l’icône d’onglet.
+
 Dans `/admin/`, l'éditeur permet de sauvegarder un brouillon, de l'ouvrir en aperçu privé puis de le publier. L'audit GEO explique les constats observables et conduit au champ éditorial associé. Après publication, relancer l'audit pour constater la résolution. Les demandes de rappel contiennent le prénom et le numéro saisis, et peuvent être supprimées après traitement.
 
 Le contenu professionnel et les qualifications sont à vérifier par la psychologue avant publication. Ne pas ajouter de données cliniques dans les demandes de rappel. L'audit évalue des éléments présents sur le site ; il ne garantit ni classement dans un moteur de recherche, ni citation par un assistant d'IA.

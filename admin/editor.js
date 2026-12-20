@@ -1,4 +1,4 @@
-import { h } from '/vendor/vue.js'
+import { h } from '/admin/vendor/vue.js'
 import { field, panel, button } from './ui.js'
 
 function collection(model, key, title, action, create, render) {

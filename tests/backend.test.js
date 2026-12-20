@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {readFile} from 'node:fs/promises'
 import {pages,settings} from '../publicsite/seed.js'
 import {pageData,settingsData,phone,version} from '../server/validation.js'
 import {audit} from '../server/audit.js'
@@ -28,4 +29,8 @@ test('password derivation uses a new salt per call',async()=>{
   const a = await makeHash('Valeur de test synthétique'), b = await makeHash('Valeur de test synthétique')
   assert.notEqual(a,b)
   assert.equal(await makeHash('Valeur de test synthétique',a.split(':')[0]),a)
+})
+test('admin modules use the served local Vue route',async()=>{
+  const modules = await Promise.all(['app.js','ui.js','editor.js'].map(file=>readFile(new URL('../admin/'+file,import.meta.url),'utf8')))
+  for (const source of modules) assert.match(source,/from '\/admin\/vendor\/vue\.js'/)
 })

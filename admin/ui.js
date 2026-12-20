@@ -1,4 +1,4 @@
-import { h } from '/vendor/vue.js'
+import { h } from '/admin/vendor/vue.js'
 
 const paths = {
   pages: ['M5 4h11a2 2 0 0 1 2 2v13H7a2 2 0 0 1-2-2z', 'M8 8h7m-7 4h6'],
